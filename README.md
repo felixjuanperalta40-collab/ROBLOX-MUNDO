@@ -48,3 +48,13 @@ La moderación incluida es mínima: bloquea enlaces, limita frecuencia y tiene u
 - `public/app.js`: juego 3D, editor y cliente online.
 - `package.json`: dependencias.
 - `data/`: se crea automáticamente al ejecutar el servidor.
+
+
+## Publicar el frontend en GitHub Pages y el backend por separado
+1. Despliega este repositorio en un hosting Node.js (Render, Railway o VPS). El comando de inicio es `npm start`.
+2. Asegúrate de que el hosting mantenga el proceso activo y use almacenamiento persistente para `data/store.json`.
+3. Copia la URL HTTPS pública del backend.
+4. Edita `public/config.js` y coloca esa URL en `API_BASE_URL`, sin barra final.
+5. Sube los cambios a GitHub Pages. La web estática y la API deben usar HTTPS.
+
+Si `API_BASE_URL` queda vacío mientras la web está en GitHub Pages, el registro/login mostrará un aviso explicando que falta conectar el backend. No se pueden crear cuentas reales desde GitHub Pages sin un backend.
