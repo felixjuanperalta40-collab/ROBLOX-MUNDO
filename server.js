@@ -24,6 +24,7 @@ function saveDB() {
   fs.renameSync(tmp, DB_FILE);
 }
 const sessions = new Map();
+const guestUsers = new Map();
 const online = new Map();
 const chatTimes = new Map();
 const moveTimes = new Map();
@@ -35,7 +36,7 @@ const token = () => crypto.randomBytes(32).toString("hex");
 function auth(req, res, next) {
   const t = String(req.headers.authorization || "").replace(/^Bearer\s+/i, "");
   const username = sessions.get(t);
-  const user = username && db.users[username];
+  const user = username && (db.users[username] || guestUsers.get(username));
   if (!user) return res.status(401).json({ error:"Inicia sesión para continuar." });
   req.user = user; req.token = t; next();
 }
@@ -60,7 +61,20 @@ app.post("/api/login", (req,res) => {
     return res.status(401).json({error:"Usuario o contraseña incorrectos."});
   const t=token(); sessions.set(t,key); res.json({token:t,user:safeUser(u)});
 });
-app.post("/api/logout", auth, (req,res)=>{sessions.delete(req.token);res.json({ok:true});});
+app.post("/api/guest", (_req,res) => {
+  const username = "Invitado_" + crypto.randomBytes(3).toString("hex");
+  const user = { username, coins:100, color:"#36a8ff", hat:"none", createdAt:Date.now(), wins:0, level:1, xp:0, friends:[], guest:true };
+  const t = token();
+  guestUsers.set(username, user);
+  sessions.set(t, username);
+  res.json({ token:t, user:safeUser(user), guest:true });
+});
+app.post("/api/logout", auth, (req,res)=>{
+  const username=sessions.get(req.token);
+  sessions.delete(req.token);
+  if(username && guestUsers.has(username)) guestUsers.delete(username);
+  res.json({ok:true});
+});
 app.get("/api/me", auth, (req,res)=>res.json({user:safeUser(req.user)}));
 app.patch("/api/avatar", auth, (req,res) => {
   const color = /^#[0-9a-f]{6}$/i.test(req.body.color) ? req.body.color : req.user.color;
@@ -116,8 +130,8 @@ function moderate(text) {
 io.use((socket,next)=>{
   const t=String(socket.handshake.auth?.token||"");
   const username=sessions.get(t);
-  if(!username || !db.users[username])return next(new Error("Debes iniciar sesión."));
-  socket.user=db.users[username];next();
+  if(!username || !(db.users[username] || guestUsers.has(username)))return next(new Error("Sesión no válida. Vuelve a entrar como invitado."));
+  socket.user=db.users[username] || guestUsers.get(username);next();
 });
 io.on("connection",socket=>{
   const user=socket.user;
