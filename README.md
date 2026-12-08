@@ -61,3 +61,6 @@ Si `API_BASE_URL` queda vacío mientras la web está en GitHub Pages, el registr
 
 ## Modo invitado (sin registro)
 En la pantalla inicial pulsa **JUGAR DIRECTAMENTE COMO INVITADO**. El servidor crea una identidad temporal y no pide correo, usuario ni contraseña. Para conservar el multijugador online, el servidor Node.js sigue siendo necesario. El progreso de invitado es temporal y puede perderse al cerrar sesión o reiniciar el servidor.
+
+## Avatar animado
+El personaje tiene apariencia infantil estilizada de bloques, rostro, cabello y extremidades articuladas. Al desplazarse balancea brazos y piernas con movimiento de carrera y un pequeño rebote.
